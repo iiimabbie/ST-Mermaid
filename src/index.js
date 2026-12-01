@@ -63,6 +63,9 @@ function buildConfig() {
             titleColor: text,
             lineColor: resolveColor(LINE_COLOR),
             edgeLabelBackground: labelBg,
+            // 子圖不要底色：手繪模式會把底色畫成滿版斜線，整張圖看起來像被塗花
+            clusterBkg: 'transparent',
+            clusterBorder: resolveColor('var(--SmartThemeBorderColor)'),
         },
         // 連線上的文字做成圓角膠囊；寫在 themeCSS 裡，Mermaid 量版面時就會把內距算進去，字不會被切掉
         themeCSS: `.labelBkg, span.edgeLabel { background: transparent !important; }
@@ -80,6 +83,28 @@ function applyConfig() {
     appliedConfig = key;
     mermaid.initialize(config);
     return true;
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** 線條加一層輕微抖動，框和連線看起來才像真的手畫，不只是 Mermaid 內建那種幾乎筆直的手繪模式 */
+function addWobble(svg) {
+    const id = `${svg.id}-wobble`;
+    const box = svg.viewBox.baseVal;
+    const filter = document.createElementNS(SVG_NS, 'filter');
+    filter.id = id;
+    // 用畫布座標當濾鏡範圍：水平或垂直的直線外框高度是 0，用預設的外框比例範圍會整條消失
+    filter.setAttribute('filterUnits', 'userSpaceOnUse');
+    filter.setAttribute('x', String(box.x - 20));
+    filter.setAttribute('y', String(box.y - 20));
+    filter.setAttribute('width', String(box.width + 40));
+    filter.setAttribute('height', String(box.height + 40));
+    filter.innerHTML = '<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>'
+        + '<feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/>';
+    svg.prepend(filter);
+    for (const line of svg.querySelectorAll('.node path, .cluster path, .flowchart-link')) {
+        line.setAttribute('filter', `url(#${id})`);
+    }
 }
 
 function drawHandArrows(container) {
@@ -101,7 +126,11 @@ async function renderNodes(nodes) {
         node.textContent = node.dataset.mermaidSrc;
     }
     await mermaid.run({ nodes });
-    nodes.forEach(drawHandArrows);
+    for (const node of nodes) {
+        drawHandArrows(node);
+        const svg = node.querySelector('svg');
+        if (svg) addWobble(svg);
+    }
 }
 
 async function renderMermaidCharts() {
