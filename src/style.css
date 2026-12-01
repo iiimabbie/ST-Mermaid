@@ -1,6 +1,10 @@
-.mermaid>svg {
-    background: var(--black30a);
-    padding: 10px;
-    border: 1px var(--white50a) solid;
-    border-radius: 5px;
+/* 圖的外框跟著酒館主題的變數走：半透明底、主題邊框色虛線、圓角 */
+.mermaid > svg {
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    padding: 16px;
+    background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 88%, transparent);
+    border: 1.5px dashed var(--SmartThemeBorderColor);
+    border-radius: 16px;
 }

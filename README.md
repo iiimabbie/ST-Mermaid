@@ -2,9 +2,11 @@
 
 This extension for SillyTavern allows you to draw diagrams using the [Mermaid](https://mermaid.js.org/) library.
 
+This is a fork of [SillyTavern/Extension-Mermaid](https://github.com/SillyTavern/Extension-Mermaid). Diagrams use Mermaid's hand-drawn look with hand-drawn arrows, edge labels are drawn as rounded pills, and all colors and the font follow the current SillyTavern theme (redrawn automatically when the theme changes).
+
 ## How to use
 
-1. Install with the SillyTavern extension installer, using the URL `https://github.com/SillyTavern/Extension-Mermaid`.
+1. Install with the SillyTavern extension installer, using the URL `https://github.com/iiimabbie/ST-Mermaid`.
 2. Use the `mermaid` code block in any chat to write your diagram.
 
 For example:

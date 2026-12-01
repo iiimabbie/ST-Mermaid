@@ -1,12 +1,12 @@
 {
-    "display_name": "Mermaid",
+    "display_name": "Mermaid（手繪版）",
     "loading_order": 1000,
     "requires": [],
     "optional": [],
     "js": "dist/index.js",
     "css": "",
-    "author": "Cohee1207",
-    "version": "1.0.0",
-    "homePage": "https://github.com/SillyTavern/Extension-Mermaid",
+    "author": "iiimabbie (fork of Cohee1207)",
+    "version": "1.1.0",
+    "homePage": "https://github.com/iiimabbie/ST-Mermaid",
     "auto_update": true
 }
