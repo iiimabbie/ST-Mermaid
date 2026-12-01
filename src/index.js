@@ -87,7 +87,7 @@ function applyConfig() {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** 線條加一層輕微抖動，框和連線看起來才像真的手畫，不只是 Mermaid 內建那種幾乎筆直的手繪模式 */
+/** 框線加一層抖動，看起來才像真的手畫，不只是 Mermaid 內建那種幾乎筆直的手繪模式；連線和箭頭維持原樣 */
 function addWobble(svg) {
     const id = `${svg.id}-wobble`;
     const box = svg.viewBox.baseVal;
@@ -102,7 +102,7 @@ function addWobble(svg) {
     filter.innerHTML = '<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>'
         + '<feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/>';
     svg.prepend(filter);
-    for (const line of svg.querySelectorAll('.node path, .cluster path, .flowchart-link')) {
+    for (const line of svg.querySelectorAll('.node path, .cluster path')) {
         line.setAttribute('filter', `url(#${id})`);
     }
 }
