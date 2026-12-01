@@ -90,20 +90,54 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 /** 框線加一層抖動，看起來才像真的手畫，不只是 Mermaid 內建那種幾乎筆直的手繪模式；連線和箭頭維持原樣 */
 function addWobble(svg) {
     const id = `${svg.id}-wobble`;
-    const box = svg.viewBox.baseVal;
     const filter = document.createElementNS(SVG_NS, 'filter');
     filter.id = id;
-    // 用畫布座標當濾鏡範圍：水平或垂直的直線外框高度是 0，用預設的外框比例範圍會整條消失
-    filter.setAttribute('filterUnits', 'userSpaceOnUse');
-    filter.setAttribute('x', String(box.x - 20));
-    filter.setAttribute('y', String(box.y - 20));
-    filter.setAttribute('width', String(box.width + 40));
-    filter.setAttribute('height', String(box.height + 40));
+    // 範圍往外多留一點，抖出去的線才不會被切掉
+    filter.setAttribute('x', '-10%');
+    filter.setAttribute('y', '-10%');
+    filter.setAttribute('width', '120%');
+    filter.setAttribute('height', '120%');
     filter.innerHTML = '<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>'
         + '<feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/>';
     svg.prepend(filter);
-    for (const line of svg.querySelectorAll('.node path, .cluster path')) {
-        line.setAttribute('filter', `url(#${id})`);
+    // 手繪節點的 class 是 rough-node；整個框（底色＋框線）一起抖，底色才不會跑出框外
+    for (const shape of svg.querySelectorAll('.rough-node .label-container, .cluster path')) {
+        shape.setAttribute('filter', `url(#${id})`);
+    }
+}
+
+/** 凸包（monotone chain），用來從斜線的端點還原節點形狀 */
+function convexHull(points) {
+    const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = list => {
+        const hull = [];
+        for (const p of list) {
+            while (hull.length >= 2 && cross(hull.at(-2), hull.at(-1), p) <= 0) hull.pop();
+            hull.push(p);
+        }
+        hull.pop();
+        return hull;
+    };
+    return [...half(sorted), ...half(sorted.reverse())];
+}
+
+/**
+ * 手繪模式的節點底色是一條條斜線（hachure），半透明的主題色疊起來會看到條紋。
+ * 每條斜線的兩端都落在節點邊緣，取所有端點的凸包就是節點形狀，用它畫一塊純色底取代斜線
+ */
+function solidNodeFill(svg) {
+    for (const container of svg.querySelectorAll('.rough-node .label-container')) {
+        const [hachure, outline] = container.querySelectorAll(':scope > path');
+        if (!outline || hachure.getAttribute('fill') !== 'none') continue;
+        const ends = hachure.getAttribute('d').split('M').filter(Boolean).flatMap(segment => {
+            const nums = segment.match(/-?\d*\.?\d+(?:e-?\d+)?/gi).map(Number);
+            return [[nums[0], nums[1]], [nums.at(-2), nums.at(-1)]];
+        });
+        const polygon = document.createElementNS(SVG_NS, 'polygon');
+        polygon.setAttribute('points', convexHull(ends).map(p => p.join(',')).join(' '));
+        polygon.setAttribute('fill', hachure.getAttribute('stroke'));
+        hachure.replaceWith(polygon);
     }
 }
 
@@ -129,7 +163,9 @@ async function renderNodes(nodes) {
     for (const node of nodes) {
         drawHandArrows(node);
         const svg = node.querySelector('svg');
-        if (svg) addWobble(svg);
+        if (!svg) continue;
+        solidNodeFill(svg);
+        addWobble(svg);
     }
 }
 
