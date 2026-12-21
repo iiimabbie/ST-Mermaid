@@ -1,33 +1,55 @@
-# Mermaid
+<div align="center">
 
-This extension for SillyTavern allows you to draw diagrams using the [Mermaid](https://mermaid.js.org/) library.
+[English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
 
-This is a fork of [SillyTavern/Extension-Mermaid](https://github.com/SillyTavern/Extension-Mermaid). Diagrams use Mermaid's hand-drawn look with hand-drawn arrows, edge labels are drawn as rounded pills, and all colors and the font follow the current SillyTavern theme (redrawn automatically when the theme changes).
+# Mermaid (Hand-Drawn) for SillyTavern
 
-## How to use
+**Render hand-drawn Mermaid diagrams that follow your SillyTavern theme**
 
-1. Install with the SillyTavern extension installer, using the URL `https://github.com/iiimabbie/ST-Mermaid`.
-2. Use the `mermaid` code block in any chat to write your diagram.
+![Version](https://img.shields.io/github/manifest-json/v/iiimabbie/ST-Mermaid?label=version&color=8a5cf6)
+![SillyTavern](https://img.shields.io/badge/SillyTavern-extension-e8a87c)
+![License](https://img.shields.io/badge/license-AGPL--3.0-lightgrey)
 
-For example:
+[Features](#features) · [Installation](#installation) · [Usage](#usage) · [License](#license) · [Links](#links)
 
-<pre><code>```mermaid
-graph TD;
-    A-->B;
-    A-->C;
-    B-->D;
-    C-->D;
-```</code></pre>
+</div>
 
-Will render as:
+A fork of [SillyTavern/Extension-Mermaid](https://github.com/SillyTavern/Extension-Mermaid) that renders [Mermaid](https://mermaid.js.org/) code blocks in chat with a hand-drawn look and automatic theme matching.
 
-<img width="190" alt="image" src="https://github.com/user-attachments/assets/3a129e88-4899-4ddc-904c-59ca878275ea">
+## Features
+
+- **Hand-drawn style**: Uses Mermaid's hand-drawn look with solid node fills (replacing striped hachure fills) and open two-stroke hand-drawn arrows.
+- **Follows your theme**: Reads colors and fonts from the active SillyTavern theme variables and automatically redraws rendered diagrams when you switch themes or toggle light/dark mode.
+- **Clean layout**: Edge labels render as rounded pills, subgraphs keep transparent backgrounds, and each diagram sits inside a rounded dashed card that matches the theme.
+
+## Installation
+
+1. In SillyTavern, open **Extensions** and click **Install extension**.
+2. Enter `https://github.com/iiimabbie/ST-Mermaid` and install it.
+3. Ensure **Mermaid（手繪版）** is enabled.
+
+## Usage
+
+Write a `mermaid` code block in any chat message. For example:
+
+````markdown
+```mermaid
+graph TD
+    A[Start] -->|Step 1| B[Process]
+    A -->|Step 2| C[Branch]
+    B --> D[Done]
+    C --> D
+```
+````
+
+Renders as (shown with the Dried Petal Tea theme):
+
+<img src="assets/preview.png" alt="Hand-drawn Mermaid diagram preview" width="320">
 
 ## License
 
-The extension is licensed under the AGPL-3.0 license.
-
-Mermaid library is licensed under the MIT license.
+- This extension is licensed under the AGPL-3.0 license (forked from [SillyTavern/Extension-Mermaid](https://github.com/SillyTavern/Extension-Mermaid)).
+- The Mermaid library is licensed under the MIT license.
 
 ## Links
 
