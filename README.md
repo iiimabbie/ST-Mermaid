@@ -28,3 +28,8 @@ Will render as:
 The extension is licensed under the AGPL-3.0 license.
 
 Mermaid library is licensed under the MIT license.
+
+## Links
+
+- [Discord](https://discord.gg/P6kR5dpFVh): questions and bug reports
+- [Coffee & Cigarettes (C&C) on Notion](https://classy-christmas-5c1.notion.site/C-C-4188b3769594807babe7d3fd4074d118): other works by iiimabbie
